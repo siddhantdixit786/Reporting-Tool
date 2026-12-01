@@ -1,0 +1,196 @@
+debug symbol pdb path disclosure:
+  cwe: 'CWE-489: Active Debug Code'
+  default_severity: MEDIUM
+  description: The product is released with debugging code still enabled or active.
+  ease_of_exploitation: Moderate
+  name: Debug Symbol (PDB) Path Disclosure
+  owasp_category: Insecure Configuration Management
+  recommendation: '[Build and Compilation, Distribution] Remove debug code before deploying the application.'
+  references:
+  - https://cwe.mitre.org/data/definitions/489.html
+  - https://samate.nist.gov/SSATTM_Content/papers/Seven%20Pernicious%20Kingdoms%20-%20Taxonomy%20of%20Sw%20Security%20Errors%20-%20Tsipenyuk%20-%20Chess%20-%20McGraw.pdf
+  risk: 'Confidentiality, Integrity, Availability, Access Control, Other: Bypass Protection Mechanism,
+    Read Application Data, Gain Privileges or Assume Identity, Varies by Context. Active debug code can
+    create unintended entry points or expose sensitive information. The severity of the exposed debug
+    code will depend on the particular instance. At the least, it will give an attacker sensitive information
+    about the settings and mechanics of web applications on the server. At worst, as is often the case,
+    the debug code will allow an attacker complete control over the web application and server, as well
+    as confidential information that either of these access.'
+  source: cwe
+force integrity protection not enabled:
+  cwe: 'CWE-77: Improper Neutralization of Special Elements used in a Command (''Command Injection'')'
+  default_severity: MEDIUM
+  description: The product constructs all or part of a command using externally-influenced input from
+    an upstream component, but it does not neutralize or incorrectly neutralizes special elements that
+    could modify the intended command when it is sent to a downstream component. Many protocols and products
+    have their own custom command language. While OS or shell command strings are frequently discovered
+    and targeted, developers may not realize that these other command languages might also be vulnerable
+    to attacks.
+  ease_of_exploitation: Easy
+  name: Force Integrity Protection Not Enabled
+  owasp_category: Injection Flaws
+  recommendation: '[Architecture and Design] If at all possible, use library calls rather than external
+    processes to recreate the desired functionality.
+
+    [Implementation] If possible, ensure that all external commands called from the program are statically
+    created.
+
+    [Implementation] Assume all input is malicious. Use an "accept known good" input validation strategy,
+    i.e., use a list of acceptable inputs that strictly conform to specifications. Reject any input that
+    does not strictly conform to specifications, or transform it into something that does. When performing
+    input validation, consider all potentially relevant properties, including length, type of input, the
+    full range of acceptable values, missing or extra inputs, syntax, consistency across related fields,
+    and conformance to business rules. As an example of business rule logic, "boat" may be syntactically
+    valid because it only contains alphanumeric characters, but it is not valid if the input is only expected
+    to contain colors such as "red" or "blue." Do not rely exclusively on looking for malicious or malformed
+    inputs. This is likely to miss at least one undesirable input, especially if the code''s environment
+    changes. This can give attackers enough room to bypass the intended validation. However, denylists
+    can be useful for detecting potential attacks or determining which inputs are so malformed that they
+    should be rejected outright.
+
+    [Operation] Run time: Run time policy enforcement may be used in an allowlist fashion to prevent use
+    of any non-sanctioned commands.'
+  references:
+  - https://cwe.mitre.org/data/definitions/77.html
+  - https://samate.nist.gov/SSATTM_Content/papers/Seven%20Pernicious%20Kingdoms%20-%20Taxonomy%20of%20Sw%20Security%20Errors%20-%20Tsipenyuk%20-%20Chess%20-%20McGraw.pdf
+  - https://www.amazon.com/Exploiting-Software-How-Break-Code/dp/0201786958
+  - https://cwe.mitre.org/top25/archive/2022/2022_cwe_top25_supplemental.html#problematicMappingDetails
+  risk: 'Integrity, Confidentiality, Availability: Execute Unauthorized Code or Commands. If a malicious
+    user injects a character (such as a semi-colon) that delimits the end of one command and the beginning
+    of another, it may be possible to then insert an entirely new and unrelated command that was not intended
+    to be executed. This gives an attacker a privilege or capability that they would not otherwise have.'
+  source: cwe
+hardcoded sensitive credentials and configuration secrets in ios application:
+  cwe: 'CWE-798: Use of Hard-coded Credentials'
+  default_severity: MEDIUM
+  description: 'The product contains hard-coded credentials, such as a password or cryptographic key.
+    There are two main variations: - Inbound: the product contains an authentication mechanism that checks
+    the input credentials against a hard-coded set of credentials. In this variant, a default administration
+    account is created, and a simple password is hard-coded into the product and associated with that
+    account. This hard-coded password is the same for each installation of the product, and it usually
+    cannot be changed or disabled by system administrators without manually modifying the program, or
+    otherwise patching the product. It can also be difficult for the administrator to detect. - Outbound:
+    the product connects to another system or component, and it contains hard-coded credentials for connecting
+    to that component. This variant applies to front-end systems that authenticate with a back-end service.
+    The back-end service may require a fixed password that can be easily discovered. The programmer may
+    simply hard-code those back-end credentials into the front-end product.'
+  ease_of_exploitation: Easy
+  name: Hardcoded Sensitive Credentials and Configuration Secrets in iOS Application
+  owasp_category: ''
+  recommendation: '[Architecture and Design] For outbound authentication: store passwords, keys, and other
+    credentials outside of the code in a strongly-protected, encrypted configuration file or database
+    that is protected from access by all outsiders, including other local users on the same system. Properly
+    protect the key (CWE-320). If you cannot use encryption to protect the file, then make sure that the
+    permissions are as restrictive as possible [REF-7]. In Windows environments, the Encrypted File System
+    (EFS) may provide some protection.
+
+    [Architecture and Design] For inbound authentication: Rather than hard-code a default username and
+    password, key, or other authentication credentials for first time logins, utilize a "first login"
+    mode that requires the user to enter a unique strong password or key.
+
+    [Architecture and Design] If the product must contain hard-coded credentials or they cannot be removed,
+    perform access control checks and limit which entities can access the feature that requires the hard-coded
+    credentials. For example, a feature might only be enabled through the system console instead of through
+    a network connection.
+
+    [Architecture and Design] For inbound authentication using passwords: apply strong one-way hashes
+    to passwords and store those hashes in a configuration file or database with appropriate access control.
+    That way, theft of the file/database still requires the attacker to try to crack the password. When
+    handling an incoming password during authentication, take the hash of the password and compare it
+    to the saved hash. Use randomly assigned salts for each separate hash that is generated. This increases
+    the amount of computation that an attacker needs to conduct a brute-force attack, possibly limiting
+    the effectiveness of the rainbow table method.'
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+  - https://www.microsoftpressstore.com/store/writing-secure-code-9780735617223
+  - https://www.sans.org/blog/top-25-series-rank-11-hardcoded-credentials/
+  - https://www.veracode.com/blog/2010/12/mobile-app-top-10-list
+  - http://www.omg.org/spec/ASCSM/1.0/
+  risk: 'Access Control: Bypass Protection Mechanism. If hard-coded passwords are used, it is almost certain
+    that malicious users will gain access to the account in question. Any user of the product that hard-codes
+    passwords may be able to extract the password. Client-side systems with hard-coded passwords pose
+    even more of a threat, since the extraction of a password from a binary is usually very simple. Integrity,
+    Confidentiality, Availability, Access Control, Other: Read Application Data, Gain Privileges or Assume
+    Identity, Execute Unauthorized Code or Commands, Other. This weakness can lead to the exposure of
+    resources or functionality to unintended actors, possibly providing attackers with sensitive information
+    or even execute arbitrary code. If the password is ever discovered or published (a common occurrence
+    on the Internet), then anybody with knowledge of this password can access the product. Finally, since
+    all installations of the product will have the same password, even across different organizations,
+    this enables massive attacks such as worms to take place.'
+  source: cwe
+improper exception handling through stack trace disclosure:
+  cwe: 'CWE-209: Generation of Error Message Containing Sensitive Information'
+  default_severity: MEDIUM
+  description: The product generates an error message that includes sensitive information about its environment,
+    users, or associated data.
+  ease_of_exploitation: Easy
+  name: Improper Exception Handling Through Stack Trace Disclosure
+  owasp_category: Information Leakage and Improper Error Handling
+  recommendation: '[Implementation] Ensure that error messages only contain minimal details that are useful
+    to the intended audience and no one else. The messages need to strike the balance between being too
+    cryptic (which can confuse users) or being too detailed (which may reveal more than intended). The
+    messages should not reveal the methods that were used to determine the error. Attackers can use detailed
+    information to refine or optimize their original attack, thereby increasing their chances of success.
+    If errors must be captured in some detail, record them in log messages, but consider what could occur
+    if the log messages can be viewed by attackers. Highly sensitive information such as passwords should
+    never be saved to log files. Avoid inconsistent messaging that might accidentally tip off an attacker
+    about internal state, such as whether a user account exists or not.
+
+    [Implementation] Handle exceptions internally and do not display errors containing potentially sensitive
+    information to a user.
+
+    [Implementation] Use naming conventions and strong types to make it easier to spot when sensitive
+    data is being used. When creating structures, objects, or other complex entities, separate the sensitive
+    and non-sensitive data as much as possible.
+
+    [Implementation, Build and Compilation] Debugging information should not make its way into a production
+    release.'
+  references:
+  - https://cwe.mitre.org/data/definitions/209.html
+  - http://projects.webappsec.org/w/page/13246936/Information%20Leakage
+  risk: 'Confidentiality: Read Application Data. Often this will either reveal sensitive information which
+    may be used to launch another, more focused attack or disclose private information stored in the server.
+    For example, an attempt to exploit a path traversal weakness (CWE-22) might yield the full pathname
+    of the installed application. In turn, this could be used to select the proper number of ".." sequences
+    to navigate to the targeted file. An attack using SQL injection (CWE-89) might not initially succeed,
+    but an error message could reveal the malformed query, which would expose query logic and possibly
+    even passwords or other sensitive information used within the query.'
+  source: cwe
+stack cookie protection gs not enabled:
+  cwe: 'CWE-1004: Sensitive Cookie Without ''HttpOnly'' Flag'
+  default_severity: MEDIUM
+  description: The product uses a cookie to store sensitive information, but the cookie is not marked
+    with the HttpOnly flag.
+  ease_of_exploitation: Moderate
+  name: Stack Cookie Protection (GS) Not Enabled
+  owasp_category: ''
+  recommendation: '[Implementation] Leverage the HttpOnly flag when setting a sensitive cookie in a response.'
+  references:
+  - https://cwe.mitre.org/data/definitions/1004.html
+  - https://owasp.org/www-community/HttpOnly
+  - https://learn.microsoft.com/en-us/previous-versions/ms972826(v=msdn.10)?redirectedfrom=MSDN
+  - https://www.troyhunt.com/c-is-for-cookie-h-is-for-hacker/
+  - https://learn.microsoft.com/en-us/previous-versions//ms533046(v=vs.85)?redirectedfrom=MSDN
+  risk: 'Confidentiality: Read Application Data. If the HttpOnly flag is not set, then sensitive information
+    stored in the cookie may be exposed to unintended parties. Integrity: Gain Privileges or Assume Identity.
+    If the cookie in question is an authentication cookie, then not setting the HttpOnly flag may allow
+    an adversary to steal authentication data (e.g., a session ID) and assume the identity of the user.'
+  source: cwe
+weak ciphers:
+  cwe: 'CWE-326: Inadequate Encryption Strength'
+  default_severity: MEDIUM
+  description: The product stores or transmits sensitive data using an encryption scheme that is theoretically
+    sound, but is not strong enough for the level of protection required. A weak encryption scheme can
+    be subjected to brute force attacks that have a reasonable chance of succeeding using current attack
+    methods and resources.
+  ease_of_exploitation: Moderate
+  name: Weak Ciphers
+  owasp_category: Insecure Cryptographic Storage
+  recommendation: '[Architecture and Design] Use an encryption scheme that is currently considered to
+    be strong by experts in the field.'
+  references:
+  - https://cwe.mitre.org/data/definitions/326.html
+  - https://www.microsoftpressstore.com/store/writing-secure-code-9780735617223
+  risk: 'Access Control, Confidentiality: Bypass Protection Mechanism, Read Application Data. An attacker
+    may be able to decrypt the data using brute force attacks.'
+  source: cwe
