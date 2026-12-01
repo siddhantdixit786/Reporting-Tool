@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card" method="POST" action="{{ url_for('generate') }}" enctype="multipart/form-data">
+    <h1>Generate a VAPT Report</h1>
+    <p class="lead">Fill in the project details and provide your findings as an Excel
+       file or a POC screenshot zip. The tool fills descriptions, risk, CWE and
+       recommendations automatically.</p>
+
+    <fieldset>
+        <legend>1. Report Type</legend>
+        <div class="grid">
+            <label class="field">
+                <span>Application type</span>
+                <select name="report_type" required>
+                    {% for rt in report_types %}
+                    <option value="{{ rt }}">{{ type_labels[rt] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>2. Project Details</legend>
+        <div class="grid">
+            <label class="field"><span>Client organization *</span>
+                <input type="text" name="organization" placeholder="Acme Corp" required></label>
+            <label class="field"><span>Application name *</span>
+                <input type="text" name="application_name" placeholder="Acme Portal" required></label>
+            <label class="field"><span>Audit type</span>
+                <input type="text" name="audit_type" value="Grey Box Testing"></label>
+            <label class="field"><span>Audit target (URL / package / app)</span>
+                <input type="text" name="audit_target" placeholder="https://portal.acme.com"></label>
+            <label class="field"><span>Environment</span>
+                <input type="text" name="environment" value="Production"></label>
+            <label class="field"><span>Classification</span>
+                <input type="text" name="classification" value="Confidential"></label>
+            <label class="field"><span>Assessment round</span>
+                <input type="text" name="assessment_round" value="First"></label>
+            <label class="field"><span>Audit period</span>
+                <input type="text" name="audit_period" placeholder="1 - 7 June 2026"></label>
+        </div>
+        <div class="grid">
+            <label class="field"><span>Security analyst(s) — comma or newline separated</span>
+                <textarea name="analysts" rows="2" placeholder="Pratik Dhikle"></textarea></label>
+            <label class="field"><span>App description</span>
+                <textarea name="app_description" rows="2" placeholder="Customer-facing portal..."></textarea></label>
+        </div>
+        <label class="field"><span>Login details (optional)</span>
+            <textarea name="login_details" rows="2" placeholder="Masked credentials / privilege levels"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+        <legend>3. Findings Input</legend>
+        <div class="tabs">
+            <label class="tab"><input type="radio" name="input_mode" value="excel" checked> Excel (name + severity)</label>
+            <label class="tab"><input type="radio" name="input_mode" value="poc"> POC zip (screenshots)</label>
+        </div>
+
+        <div class="mode-panel" data-mode="excel">
+            <label class="field">
+                <span>Excel file (.xlsx) — Column 1: Vulnerability Name, Column 2: Severity</span>
+                <input type="file" name="excel_file" accept=".xlsx,.xlsm">
+            </label>
+            <p class="hint">Severity accepts Critical / High / Medium / Low / Informational.</p>
+        </div>
+
+        <div class="mode-panel" data-mode="poc" hidden>
+            <label class="field">
+                <span>POC zip (.zip) — one sub-folder per vulnerability, screenshots inside</span>
+                <input type="file" name="poc_zip" accept=".zip">
+            </label>
+            <p class="hint">Folder name = vulnerability name. Images are added to the Evidence row in natural order.</p>
+        </div>
+
+        <label class="checkbox">
+            <input type="checkbox" name="allow_network" checked>
+            Use the free MITRE CWE database to fill vulnerabilities not in the cache
+        </label>
+    </fieldset>
+
+    <button type="submit" class="btn-primary">Generate Report</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const radios = document.querySelectorAll('input[name="input_mode"]');
+  const panels = document.querySelectorAll('.mode-panel');
+  function sync() {
+    const mode = document.querySelector('input[name="input_mode"]:checked').value;
+    panels.forEach(p => { p.hidden = (p.dataset.mode !== mode); });
+  }
+  radios.forEach(r => r.addEventListener('change', sync));
+  sync();
+</script>
+{% endblock %}

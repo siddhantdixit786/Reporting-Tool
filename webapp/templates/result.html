@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h1>Report Ready</h1>
+    <p class="lead">Your {{ type_labels[summary.report_type] }} VAPT report has been generated.</p>
+
+    <a class="btn-primary" href="{{ url_for('download', token=token) }}">Download {{ download_name }}</a>
+
+    <div class="counts">
+        {% for sev, n in summary.counts.items() %}
+        <div class="count-pill sev-{{ sev|lower }}"><span class="num">{{ n }}</span>{{ sev|capitalize }}</div>
+        {% endfor %}
+    </div>
+
+    <h2>Findings ({{ summary.findings|length }})</h2>
+    <table class="results">
+        <thead>
+            <tr><th>#</th><th>Vulnerability</th><th>Severity</th><th>Source</th><th>Images</th><th>Review</th></tr>
+        </thead>
+        <tbody>
+            {% for f in summary.findings %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ f.name }}</td>
+                <td><span class="badge sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+                <td>{{ f.source }}{% if f.source == 'cache' and f.match_score < 100 %} ({{ f.match_score }}%){% endif %}</td>
+                <td>{{ f.images }}</td>
+                <td>{% if f.needs_review %}<span class="review-flag">review</span>{% else %}&check;{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% set review_count = summary.findings | selectattr('needs_review') | list | length %}
+    {% if review_count %}
+    <p class="hint review-note">{{ review_count }} finding(s) were filled from the CWE database or
+       a fuzzy match and are flagged for your review before sending to the client.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('index') }}">&larr; Generate another report</a></p>
+</div>
+{% endblock %}
